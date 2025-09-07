@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathematical Shapes Explorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .categories {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .category-btn:hover, .category-btn.active {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.6);
+            transform: translateY(-2px);
+        }
+
+        .shapes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .shape-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 3px solid transparent;
+        }
+
+        .shape-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            border-color: #667eea;
+        }
+
+        .shape-visual {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .shape-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 800px;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .modal-shape {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-shape-visual {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            color: white;
+        }
+
+        .modal-title {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .modal-subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .details-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .details-section h3 {
+            color: #667eea;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 5px;
+        }
+
+        .details-list {
+            list-style: none;
+        }
+
+        .details-list li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .details-list li:before {
+            content: "▶";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-size: 0.8rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .modal-content {
+                margin: 20px;
+                padding: 20px;
+            }
+            
+            .modal-shape-visual {
+                width: 100px;
+                height: 100px;
+                font-size: 4rem;
+            }
+            
+            .modal-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Mathematical Shapes Explorer</h1>
+            <p>Discover the fascinating world of geometry - from basic points to complex 3D forms</p>
+        </div>
+
+        <div class="categories">
+            <button class="category-btn active" data-category="all">All Shapes</button>
+            <button class="category-btn" data-category="basic">Basic Elements</button>
+            <button class="category-btn" data-category="2d">2D Shapes</button>
+            <button class="category-btn" data-category="3d">3D Shapes</button>
+        </div>
+
+        <div class="shapes-grid" id="shapesGrid">
+            <!-- Shapes will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="shapeModal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeModal">&times;</span>
+            <div class="modal-shape">
+                <div class="modal-shape-visual" id="modalShapeVisual"></div>
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <p class="modal-subtitle" id="modalSubtitle"></p>
+            </div>
+            <div id="modalDetails"></div>
+        </div>
+    </div>
+
+    <script>
+        const shapesData = {
+            // Basic Elements
+            point: {
+                name: "Point",
+                category: "basic",
+                visual: "•",
+                subtitle: "The fundamental building block of geometry",
+                details: {
+                    "Definition": [
+                        "A point represents a specific location in space with no size or dimension.",
+                        "It has position but no length, width, or height.",
+                        "Points are the foundation for all other geometric shapes and are usually denoted by capital letters (A, B, C, etc.)."
+                    ],
+                    "Properties": [
+                        "Has position but no size",
+                        "Foundation for all other geometric shapes",
+                        "Infinite number of points exist on any line or plane",
+                        "Cannot be measured or have area/volume"
+                    ],
+                    "Mathematical Formulas": [
+                        "Perimeter: Not applicable (0 dimensions)",
+                        "Area: Not applicable (0 dimensions)",
+                        "Volume: Not applicable (0 dimensions)",
+                        "Distance between two points: d = √[(x₂-x₁)² + (y₂-y₁)²]"
+                    ],
+                    "Geometric Properties": [
+                        "Dimensions: 0 (no length, width, or height)",
+                        "Sides: 0",
+                        "Vertices: 1 (the point itself)",
+                        "Edges: 0",
+                        "Faces: 0"
+                    ],
+                    "Applications": [
+                        "GPS coordinates and navigation systems",
+                        "Computer graphics and 3D modeling",
+                        "Data visualization and plotting",
+                        "Engineering blueprints and technical drawings"
+                    ]
+                }
+            },
+            line: {
+                name: "Line",
+                category: "basic",
+                visual: "━",
+                subtitle: "Infinite straight path extending in both directions",
+                details: {
+                    "Definition": [
+                        "A line is a straight path that extends infinitely in both directions.",
+                        "It has length but no width or height, making it a one-dimensional geometric object.",
+                        "A line contains infinite points and represents the shortest distance between any two points on it."
+                    ],
+                    "Properties": [
+                        "Extends infinitely in both directions",
+                        "Has length but no width or height",
+                        "Contains infinite number of points",
+                        "Defined by at least two distinct points",
+                        "Shortest distance between any two points"
+                    ],
+                    "Mathematical Formulas": [
+                        "Perimeter: Not applicable (1-dimensional)",
+                        "Area: Not applicable (1-dimensional)",
+                        "Volume: Not applicable (1-dimensional)",
+                        "Slope: m = (y₂-y₁)/(x₂-x₁)",
+                        "Equation: y = mx + b (slope-intercept form)"
+                    ],
+                    "Geometric Properties": [
+                        "Dimensions: 1 (has length only)",
+                        "Sides: 0",
+                        "Vertices: 0",
+                        "Edges: 1 (the line itself)",
+                        "Faces: 0",
+                        "Length: Infinite"
+                    ],
+                    "Types & Applications": [
+                        "Parallel lines never intersect",
+                        "Perpendicular lines meet at 90° angles",
+                        "Used in architecture and construction",
+                        "Foundation for coordinate geometry"
+                    ]
+                }
+            },
+            ray: {
+                name: "Ray",
+                category: "basic",
+                visual: "→",
+                subtitle: "Line segment extending infinitely in one direction",
+                details: {
+                    "Definition": [
+                        "A ray is a part of a line that has a definite starting point (endpoint) but extends infinitely in one direction.",
+                        "It is like a line that has been cut at one end, creating a boundary at the starting point.",
+                        "Rays are named using the endpoint first, followed by another point on the ray to indicate direction."
+                    ],
+                    "Properties": [
+                        "Has a definite starting point (endpoint)",
+                        "Extends infinitely in one direction only",
+                        "Part of a line with one boundary",
+                        "Used to define angles and directions",
+                        "Named using its endpoint and another point on the ray"
+                    ],
+                    "Mathematical Formulas": [
+                        "Perimeter: Not applicable (1-dimensional)",
+                        "Area: Not applicable (1-dimensional)",
+                        "Volume: Not applicable (1-dimensional)",
+                        "Direction vector: from starting point outward"
+                    ],
+                    "Geometric Properties": [
+                        "Dimensions: 1 (has length only)",
+                        "Sides: 0",
+                        "Vertices: 1 (the starting point)",
+                        "Edges: 1 (the ray itself)",
+                        "Faces: 0",
+                        "Length: Infinite in one direction"
+                    ],
+                    "Applications": [
+                        "Light rays in optics and physics",
+                        "Radar and sonar systems",
+                        "Computer graphics ray tracing",
+                        "Navigation and direction finding"
+                    ]
+                }
+            },
+            segment: {
+                name: "Line Segment",
+                category: "basic",
+                visual: "—",
+                subtitle: "Portion of a line between two endpoints",
+                details: {
+                    "Definition": [
+                        "A line segment is a portion of a line that has two definite endpoints.",
+                        "Unlike a line or ray, it has finite length that can be measured.",
+                        "It represents the shortest path between two specific points and serves as a building block for polygons."
+                    ],
+                    "Properties": [
+                        "Has two definite endpoints",
+                        "Finite length that can be measured",
+                        "Shortest path between two points",
+                        "Building block for polygons",
+                        "Can be bisected to find midpoint"
+                    ],
+                    "Mathematical Formulas": [
+                        "Perimeter: Not applicable (1-dimensional)",
+                        "Area: Not applicable (1-dimensional)",
+                        "Volume: Not applicable (1-dimensional)",
+                        "Length: d = √[(x₂-x₁)² + (y₂-y₁)²]",
+                        "Midpoint: M = ((x₁+x₂)/2, (y₁+y₂)/2)"
+                    ],
+                    "Geometric Properties": [
+                        "Dimensions: 1 (has length only)",
+                        "Sides: 0",
+                        "Vertices: 2 (the two endpoints)",
+                        "Edges: 1 (the segment itself)",
+                        "Faces: 0",
+                        "Length: Finite and measurable"
+                    ],
+                    "Applications": [
+                        "Used in construction and engineering",
+                        "Foundation for perimeter calculations",
+                        "Essential in computer graphics and design",
+                        "Building blocks for all polygons"
+                    ]
+                }
+            },
+            // 2D Shapes
+            parallelogram: {
+                name: "Parallelogram",
+                category: "2d",
+                visual: "▱",
+                subtitle: "Quadrilateral with opposite sides parallel",
+                details: {
+                    "Geometric Properties": [
+                        "Dimensions: 2 (has length and width)",
+                        "Sides: 4",
+                        "Vertices: 4",
+                        "Edges: 4",
+                        "Faces: 1",
+                        "Angles: 4 (opposite angles are equal)"
+                    ],
+                    "Mathematical Formulas": [
+                        "Perimeter: P = 2(a + b) where a, b are adjacent sides",
+                        "Area: A = base × height = b × h",
+                        "Area (using sides and angle): A = ab sin(θ)",
+                        "Volume: Not applicable (2-dimensional)",
+                        "Diagonal lengths: d₁² = a² + b² - 2ab cos(θ)"
+                    ],
+                    "Definition & Properties": [
+                        "Opposite sides are parallel and equal",
+                        "Opposite angles are equal",
+                        "Consecutive angles are supplementary (sum to 180°)",
+                        "Diagonals bisect each other",
+                        "Sum of interior angles: 360°"
+                    ],
+                    "Applications": [
+                        "Mechanical linkages and engineering",
+                        "Crystallography and lattice structures",
+                        "Computer graphics transformations",
+                        "Architecture and structural design"
+                    ]
+                }
+            },
+            rhombus: {
+                name: "Rhombus",
+                category: "2d",
+                visual: "◊",
+                subtitle: "Parallelogram with all sides equal",
+                details: {
+                    "Geometric Properties": [
+                        "Dimensions: 2 (has length and width)",
+                        "Sides: 4 (all equal in length)",
+                        "Vertices: 4",
+                        "Edges: 4",
+                        "Faces: 1",
+                        "Angles: 4 (opposite angles are equal)"
+                    ],
+                    "Mathematical Formulas": [
+                        "Perimeter: P = 4s (where s is side length)",
+                        "Area: A = (d₁ × d₂)/2 (where d₁, d₂ are diagonals)",
+                        "Area: A = s² sin(θ) (where θ is any angle)",
+                        "Area: A = base × height",
+                        "Volume: Not applicable (2-dimensional)",
+                        "Diagonal relationship: d₁² + d₂² = 4s²"
+                    ],
+                    "Definition & Properties": [
+                        "All four sides are equal in length",
+                        "Opposite angles are equal",
+                        "Diagonals bisect each other at right angles",
+                        "Diagonals bisect the vertex angles",
+                        "Sum of interior angles: 360°"
+                    ],
+                    "Special Properties": [
+                        "Square is a special type of rhombus",
+                        "Has 2 lines of symmetry (the diagonals)",
+                        "Can tessellate the plane",
+                        "Used in diamond-shaped designs"
+                    ]
+                }
+            },
+            trapezium: {
+                name: "Trapezium",
+                category: "2d",
+                visual: "⏢",
+                subtitle: "Quadrilateral with one pair of parallel sides",
+                details: {
+                    "Definition & Properties": [
+                        "One pair of parallel sides (called bases)",
+                        "Non-parallel sides are called legs",
+                        "Height: perpendicular distance between bases",
+                        "Area: ½ × (sum of parallel sides) × height",
+                        "Also called trapezoid in some regions"
+                    ],
+                    "Types": [
+                        "Isosceles trapezium: non-parallel sides are equal",
+                        "Right trapezium: one angle is 90°",
+                        "Scalene trapezium: all sides different lengths"
+                    ],
+                    "Applications": [
+                        "Architecture: rooflines and facades",
+                        "Engineering: dam cross-sections",
+                        "Furniture design",
+                        "Road and bridge construction"
+                    ]
+                }
+            },
+            kite: {
+                name: "Kite",
+                category: "2d",
+                visual: "🪁",
+                subtitle: "Quadrilateral with two pairs of adjacent equal sides",
+                details: {
+                    "Definition & Properties": [
+                        "Two pairs of adjacent sides are equal",
+                        "One diagonal bisects the other at right angles",
+                        "One line of symmetry along the main diagonal",
+                        "Area: ½ × d₁ × d₂ (product of diagonals)",
+                        "Sum of interior angles: 360°"
+                    ],
+                    "Historical Background": [
+                        "Named after the flying kite toy",
+                        "Known in ancient geometry",
+                        "Used in Islamic geometric patterns",
+                        "Important in recreational mathematics"
+                    ],
+                    "Special Cases": [
+                        "Rhombus is a special kite (all sides equal)",
+                        "Square is a special kite",
+                        "Dart and arrowhead are concave kites",
+                        "Used in tessellations and art"
+                    ]
+                }
+            },
+            heptagon: {
+                name: "Heptagon",
+                category: "2d",
+                visual: "⬢",
+                subtitle: "Seven-sided polygon",
+                details: {
+                    "Definition & Properties": [
+                        "Seven sides and seven vertices",
+                        "Sum of interior angles: 900°",
+                        "Each interior angle in regular heptagon: ≈128.57°",
+                        "Cannot be constructed with compass and straightedge",
+                        "Has 7 lines of symmetry when regular"
+                    ],
+                    "Historical Background": [
+                        "Known to ancient mathematicians",
+                        "Gauss proved it cannot be constructed classically",
+                        "Appears in some cultural symbols",
+                        "Used in coin designs (British 50p, 20p)"
+                    ],
+                    "Interesting Facts": [
+                        "Regular heptagon has irrational angles",
+                        "Appears in some flower petals",
+                        "Used in architectural elements",
+                        "Seven-fold symmetry in nature is rare"
+                    ]
+                }
+            },
+            semicircle: {
+                name: "Semi-circle",
+                category: "2d",
+                visual: "◐",
+                subtitle: "Half of a circle",
+                details: {
+                    "Definition & Properties": [
+                        "Exactly half of a complete circle",
+                        "Bounded by diameter and semicircular arc",
+                        "Area: πr²/2",
+                        "Perimeter: πr + 2r (arc + diameter)",
+                        "Any angle inscribed in semicircle is 90°"
+                    ],
+                    "Historical Background": [
+                        "Thales' theorem: angle in semicircle is right angle",
+                        "Known to ancient Greek mathematicians",
+                        "Used in architectural arches",
+                        "Important in trigonometry development"
+                    ],
+                    "Applications": [
+                        "Architectural arches and doorways",
+                        "Engineering: tunnel cross-sections",
+                        "Art and design elements",
+                        "Mathematical proofs and constructions"
+                    ]
+                }
+            },
+            circle: {
+                name: "Circle",
+                category: "2d",
+                visual: "○",
+                subtitle: "Perfect round shape with all points equidistant from center",
+                details: {
+                    "Definition & Properties": [
+                        "All points are equidistant from the center",
+                        "Radius: distance from center to any point on circle",
+                        "Diameter: twice the radius, longest chord",
+                        "Circumference: C = 2πr or πd",
+                        "Area: A = πr²",
+                        "π (pi) ≈ 3.14159... (irrational number)",
+                        "Chord: line segment connecting two points on circle",
+                        "Arc: portion of the circumference",
+                        "Sector: pie-slice shaped region",
+                        "Tangent: line touching circle at exactly one point"
+                    ],
+                    "Mathematical Formulas": [
+                        "Circumference = 2πr = πd",
+                        "Area = πr²",
+                        "Arc length = (θ/360°) × 2πr",
+                        "Sector area = (θ/360°) × πr²",
+                        "Chord length = 2r × sin(θ/2)"
+                    ],
+                    "Historical Background": [
+                        "Studied by ancient civilizations for over 4000 years",
+                        "Archimedes (287-212 BCE) calculated π accurately to 3.14",
+                        "Symbol of perfection in many cultures",
+                        "Euclid devoted Book III of Elements to circles",
+                        "Ancient Egyptians used 22/7 as approximation for π",
+                        "Chinese mathematician Liu Xin calculated π in 1st century"
+                    ],
+                    "Types & Special Cases": [
+                        "Unit circle: radius = 1, used in trigonometry",
+                        "Great circle: largest circle on a sphere",
+                        "Concentric circles: circles sharing same center",
+                        "Inscribed circle: largest circle inside a polygon",
+                        "Circumscribed circle: smallest circle containing polygon"
+                    ],
+                    "Applications": [
+                        "Wheels, gears, and mechanical systems",
+                        "Architecture: domes, arches, rotundas",
+                        "Art and design for aesthetic appeal",
+                        "Physics: orbital mechanics and wave patterns",
+                        "Engineering: pipes, tanks, rotating machinery",
+                        "Sports: athletic tracks, playing fields"
+                    ]
+                }
+            },
+            triangle: {
+                name: "Triangle",
+                category: "2d",
+                visual: "△",
+                subtitle: "Three-sided polygon, the simplest polygon",
+                details: {
+                    "Definition & Properties": [
+                        "Three sides, three vertices, three angles",
+                        "Sum of interior angles always equals 180°",
+                        "Most stable geometric shape (structural strength)",
+                        "Exterior angle equals sum of two non-adjacent interior angles",
+                        "Triangle inequality: sum of any two sides > third side",
+                        "Perimeter: sum of all three sides",
+                        "Simplest polygon possible"
+                    ],
+                    "Area Formulas": [
+                        "Basic: A = ½ × base × height",
+                        "Heron's formula: A = √[s(s-a)(s-b)(s-c)] where s = (a+b+c)/2",
+                        "Using two sides and included angle: A = ½ab sin(C)",
+                        "Using coordinates: A = ½|x₁(y₂-y₃) + x₂(y₃-y₁) + x₃(y₁-y₂)|"
+                    ],
+                    "Types by Sides": [
+                        "Equilateral: all sides and angles equal (60° each)",
+                        "Isosceles: two sides and two angles equal",
+                        "Scalene: all sides and angles different"
+                    ],
+                    "Types by Angles": [
+                        "Right: one 90° angle (Pythagorean theorem applies)",
+                        "Acute: all angles less than 90°",
+                        "Obtuse: one angle greater than 90°"
+                    ],
+                    "Special Points & Lines": [
+                        "Centroid: intersection of medians (balancing point)",
+                        "Circumcenter: intersection of perpendicular bisectors",
+                        "Incenter: intersection of angle bisectors",
+                        "Orthocenter: intersection of altitudes",
+                        "Median: line from vertex to midpoint of opposite side",
+                        "Altitude: perpendicular from vertex to opposite side"
+                    ],
+                    "Historical Background": [
+                        "Pythagoras (570-495 BCE): Pythagorean theorem (a² + b² = c²)",
+                        "Used in ancient Egyptian pyramid construction",
+                        "Fundamental in trigonometry development",
+                        "Basis for triangulation in surveying",
+                        "Thales (624-546 BCE) proved angle in semicircle theorem",
+                        "Euclid's Elements contains 48 propositions about triangles"
+                    ],
+                    "Applications": [
+                        "Structural engineering (trusses, bridges)",
+                        "Navigation and GPS triangulation",
+                        "Computer graphics and 3D modeling",
+                        "Architecture and construction",
+                        "Trigonometry and surveying",
+                        "Art composition (rule of thirds)"
+                    ]
+                }
+            },
+            square: {
+                name: "Square",
+                category: "2d",
+                visual: "□",
+                subtitle: "Regular quadrilateral with four equal sides and angles",
+                details: {
+                    "Definition & Properties": [
+                        "Four equal sides and four right angles (90°)",
+                        "All sides are congruent and parallel in pairs",
+                        "Diagonals are equal, perpendicular, and bisect each other",
+                        "Diagonals bisect the vertex angles (45° each)",
+                        "Sum of interior angles: 360°",
+                        "Regular polygon with 4 sides",
+                        "Both a rectangle and a rhombus"
+                    ],
+                    "Mathematical Formulas": [
+                        "Area: A = side² = s²",
+                        "Perimeter: P = 4 × side = 4s",
+                        "Diagonal length: d = side × √2 = s√2",
+                        "Inscribed circle radius: r = side/2 = s/2",
+                        "Circumscribed circle radius: R = side√2/2 = s√2/2",
+                        "Area using diagonal: A = d²/2"
+                    ],
+                    "Symmetry Properties": [
+                        "4 lines of symmetry (2 diagonals + 2 midlines)",
+                        "Rotational symmetry of order 4 (90°, 180°, 270°, 360°)",
+                        "Point symmetry about center",
+                        "Reflection symmetry across all 4 axes"
+                    ],
+                    "Special Relationships": [
+                        "Special case of rectangle (all sides equal)",
+                        "Special case of rhombus (all angles 90°)",
+                        "Special case of parallelogram",
+                        "Regular quadrilateral",
+                        "Can tessellate the plane perfectly"
+                    ],
+                    "Historical Background": [
+                        "Known to ancient civilizations (Egypt, Babylon, Greece)",
+                        "Used in early city planning and architecture",
+                        "Symbol of stability, order, and perfection",
+                        "Fundamental in coordinate geometry (Cartesian plane)",
+                        "Pythagoreans considered it sacred",
+                        "Used in Islamic geometric patterns"
+                    ],
+                    "Construction Methods": [
+                        "Using compass and straightedge",
+                        "Inscribing in a circle",
+                        "Circumscribing around a circle",
+                        "Using perpendicular bisectors",
+                        "Grid-based construction"
+                    ],
+                    "Applications": [
+                        "Architecture: floor tiles, windows, building layouts",
+                        "Art: canvas proportions, grid systems",
+                        "Technology: pixels, QR codes, chess boards",
+                        "Mathematics: coordinate systems, graph paper",
+                        "Engineering: structural elements, frameworks",
+                        "Urban planning: city blocks, lot divisions"
+                    ]
+                }
+            },
+            rectangle: {
+                name: "Rectangle",
+                category: "2d",
+                visual: "▭",
+                subtitle: "Quadrilateral with four right angles",
+                details: {
+                    "Geometric Properties": [
+                        "Dimensions: 2 (has length and width)",
+                        "Sides: 4 (opposite sides equal)",
+                        "Vertices: 4",
+                        "Edges: 4",
+                        "Faces: 1",
+                        "Angles: 4 (all are 90°)"
+                    ],
+                    "Mathematical Formulas": [
+                        "Perimeter: P = 2(l + w) where l = length, w = width",
+                        "Area: A = length × width = l × w",
+                        "Diagonal: d = √(l² + w²)",
+                        "Volume: Not applicable (2-dimensional)",
+                        "Aspect ratio: r = length/width"
+                    ],
+                    "Definition & Properties": [
+                        "Four right angles (90° each)",
+                        "Opposite sides are equal and parallel",
+                        "Diagonals are equal in length and bisect each other",
+                        "Sum of interior angles: 360°",
+                        "Special case of parallelogram"
+                    ],
+                    "Applications": [
+                        "Building construction and architecture",
+                        "Screen and display dimensions",
+                        "Paper sizes and printing",
+                        "Agricultural field layouts"
+                    ]
+                }
+            },
+            pentagon: {
+                name: "Pentagon",
+                category: "2d",
+                visual: "⬟",
+                subtitle: "Five-sided polygon",
+                details: {
+                    "Geometric Properties": [
+                        "Dimensions: 2 (has length and width)",
+                        "Sides: 5",
+                        "Vertices: 5",
+                        "Edges: 5",
+                        "Faces: 1",
+                        "Angles: 5 (sum = 540°)"
+                    ],
+                    "Mathematical Formulas": [
+                        "Perimeter: P = 5s (regular pentagon, s = side length)",
+                        "Area (regular): A = (1/4)√(25 + 10√5) × s²",
+                        "Area (regular): A ≈ 1.720 × s²",
+                        "Interior angle (regular): 108°",
+                        "Exterior angle (regular): 72°",
+                        "Volume: Not applicable (2-dimensional)"
+                    ],
+                    "Definition & Properties": [
+                        "Five sides and five vertices",
+                        "Sum of interior angles: 540°",
+                        "Each interior angle in regular pentagon: 108°",
+                        "Can be regular (equal sides) or irregular",
+                        "Has 5 lines of symmetry when regular"
+                    ],
+                    "Famous Examples": [
+                        "The Pentagon building in Washington D.C.",
+                        "Pentagonal symmetry in flowers",
+                        "Soccer ball panels (pentagons and hexagons)",
+                        "Five-pointed star construction"
+                    ]
+                }
+            },
+            hexagon: {
+                name: "Hexagon",
+                category: "2d",
+                visual: "⬡",
+                subtitle: "Six-sided polygon",
+                details: {
+                    "Geometric Properties": [
+                        "Dimensions: 2 (has length and width)",
+                        "Sides: 6",
+                        "Vertices: 6",
+                        "Edges: 6",
+                        "Faces: 1",
+                        "Angles: 6 (sum = 720°)"
+                    ],
+                    "Mathematical Formulas": [
+                        "Perimeter: P = 6s (regular hexagon, s = side length)",
+                        "Area (regular): A = (3√3/2) × s²",
+                        "Area (regular): A ≈ 2.598 × s²",
+                        "Interior angle (regular): 120°",
+                        "Exterior angle (regular): 60°",
+                        "Volume: Not applicable (2-dimensional)"
+                    ],
+                    "Definition & Properties": [
+                        "Six sides and six vertices",
+                        "Sum of interior angles: 720°",
+                        "Each interior angle in regular hexagon: 120°",
+                        "Most efficient shape for tiling",
+                        "Has 6 lines of symmetry when regular"
+                    ],
+                    "Natural Occurrences": [
+                        "Honeycomb cells (most efficient storage)",
+                        "Snowflake crystals",
+                        "Basalt columns (Giant's Causeway)",
+                        "Benzene ring in chemistry"
+                    ]
+                }
+            },
+            octagon: {
+                name: "Octagon",
+                category: "2d",
+                visual: "⬢",
+                subtitle: "Eight-sided polygon",
+                details: {
+                    "Definition & Properties": [
+                        "Eight sides and eight vertices",
+                        "Sum of interior angles: 1080°",
+                        "Each interior angle in regular octagon: 135°",
+                        "Has 8 lines of symmetry when regular",
+                        "Can tessellate with squares"
+                    ],
+                    "Historical Background": [
+                        "Used in Islamic geometric art",
+                        "Symbol of regeneration and renewal",
+                        "Appears in church architecture",
+                        "Used in ancient Chinese feng shui"
+                    ],
+                    "Common Applications": [
+                        "Stop signs (regular octagon)",
+                        "Architectural elements and windows",
+                        "Decorative patterns and tiles",
+                        "Martial arts training mats"
+                    ]
+                }
+            },
+            ellipse: {
+                name: "Ellipse",
+                category: "2d",
+                visual: "⬭",
+                subtitle: "Oval shape with two focal points",
+                details: {
+                    "Definition & Properties": [
+                        "Sum of distances to two foci is constant",
+                        "Has major axis (longest diameter) and minor axis",
+                        "Eccentricity determines how 'stretched' it is",
+                        "Circle is special case when eccentricity = 0",
+                        "Area: A = π × a × b (where a, b are semi-axes)"
+                    ],
+                    "Historical Background": [
+                        "Studied by ancient Greek mathematicians",
+                        "Apollonius of Perga (262-190 BCE) wrote 'Conics'",
+                        "Johannes Kepler (1571-1630) discovered planetary orbits are elliptical",
+                        "Important in astronomy and physics"
+                    ],
+                    "Applications": [
+                        "Planetary and satellite orbits",
+                        "Architectural arches and domes",
+                        "Optical systems and mirrors",
+                        "Art and design aesthetics"
+                    ]
+                }
+            },
+            // 3D Shapes
+            cuboid: {
+                name: "Cuboid",
+                category: "3d",
+                visual: "⬛",
+                subtitle: "Rectangular prism with six rectangular faces",
+                details: {
+                    "Geometric Properties": [
+                        "Dimensions: 3 (length, width, height)",
+                        "Faces: 6 (all rectangles)",
+                        "Vertices: 8",
+                        "Edges: 12",
+                        "Corners: 8",
+                        "All angles: 90°"
+                    ],
+                    "Mathematical Formulas": [
+                        "Volume: V = length × width × height = l × w × h",
+                        "Surface Area: SA = 2(lw + lh + wh)",
+                        "Space diagonal: d = √(l² + w² + h²)",
+                        "Perimeter: Not applicable (3-dimensional)",
+                        "Face diagonal: d_face = √(a² + b²) for sides a, b"
+                    ],
+                    "Definition & Properties": [
+                        "Six rectangular faces, opposite faces are congruent",
+                        "All face angles and dihedral angles are 90°",
+                        "Also known as rectangular prism",
+                        "Special case: cube (when l = w = h)"
+                    ],
+                    "Applications": [
+                        "Boxes and packaging",
+                        "Building construction (rooms, blocks)",
+                        "Furniture design",
+                        "Storage containers and shipping"
+                    ]
+                }
+            },
+            hemisphere: {
+                name: "Hemisphere",
+                category: "3d",
+                visual: "◗",
+                subtitle: "Half of a sphere",
+                details: {
+                    "Geometric Properties": [
+                        "Dimensions: 3 (length, width, height)",
+                        "Faces: 2 (1 curved surface + 1 circular base)",
+                        "Vertices: 0",
+                        "Edges: 1 (circular edge where base meets curved surface)",
+                        "Corners: 0",
+                        "Curved surface only"
+                    ],
+                    "Mathematical Formulas": [
+                        "Volume: V = (2/3)πr³",
+                        "Curved Surface Area: CSA = 2πr²",
+                        "Total Surface Area: TSA = 3πr² (curved + base)",
+                        "Base Area: A_base = πr²",
+                        "Perimeter: Not applicable (3-dimensional)"
+                    ],
+                    "Definition & Properties": [
+                        "Exactly half of a complete sphere",
+                        "Bounded by circular base and curved surface",
+                        "Has rotational symmetry around central axis",
+                        "All points on curved surface equidistant from center"
+                    ],
+                    "Applications": [
+                        "Architectural domes and cupolas",
+                        "Geographic hemispheres (Northern/Southern)",
+                        "Bowl and container designs",
+                        "Optical lenses and mirrors"
+                    ]
+                }
+            },
+            sphere: {
+                name: "Sphere",
+                category: "3d",
+                visual: "●",
+                subtitle: "Perfect 3D round shape",
+                details: {
+                    "Geometric Properties": [
+                        "Dimensions: 3 (length, width, height - all equal)",
+                        "Faces: 1 (curved surface)",
+                        "Vertices: 0",
+                        "Edges: 0",
+                        "Corners: 0",
+                        "Perfectly round in all directions"
+                    ],
+                    "Definition & Properties": [
+                        "Set of all points equidistant from center in 3D space",
+                        "No edges, vertices, or flat surfaces",
+                        "Infinite rotational symmetry around any diameter",
+                        "Maximum volume for given surface area (isoperimetric property)",
+                        "Minimum surface area for given volume",
+                        "Every cross-section through center is a great circle"
+                    ],
+                    "Mathematical Formulas": [
+                        "Volume: V = (4/3)πr³",
+                        "Surface area: SA = 4πr²",
+                        "Diameter: d = 2r",
+                        "Radius from volume: r = ∛(3V/4π)",
+                        "Radius from surface area: r = √(SA/4π)",
+                        "Great circle circumference: C = 2πr",
+                        "Spherical cap volume: V_cap = (πh²/3)(3r - h)"
+                    ],
+                    "Geometric Properties": [
+                        "Infinite lines of symmetry through center",
+                        "All diameters are equal (2r)",
+                        "All great circles have same circumference",
+                        "Sphere packing density ≈ 74.05% (Kepler conjecture)",
+                        "Gauss curvature is constant: K = 1/r²",
+                        "Euler characteristic: χ = 2"
+                    ],
+                    "Spherical Geometry": [
+                        "Sum of triangle angles > 180° (spherical excess)",
+                        "No parallel lines exist (all great circles intersect)",
+                        "Shortest distance between points: great circle arc",
+                        "Spherical trigonometry for navigation",
+                        "Antipodal points: diametrically opposite points"
+                    ],
+                    "Historical Background": [
+                        "Studied by ancient Greeks (Pythagoras, Euclid)",
+                        "Archimedes (287-212 BCE) calculated volume and surface area",
+                        "Eratosthenes (276-194 BCE) calculated Earth's circumference",
+                        "Symbol of perfection and completeness in many cultures",
+                        "Used in early astronomical models (celestial spheres)",
+                        "Riemann (1826-1866) developed spherical geometry"
+                    ],
+                    "Natural Occurrences": [
+                        "Celestial bodies: planets, stars, moons",
+                        "Soap bubbles and water droplets",
+                        "Cell structures and organelles",
+                        "Atomic orbitals (s-orbitals)",
+                        "Pearls and some crystals",
+                        "Pollen grains and spores"
+                    ],
+                    "Applications": [
+                        "Sports: balls for various games",
+                        "Engineering: ball bearings, spherical joints",
+                        "Architecture: domes and spherical structures",
+                        "Optics: spherical lenses and mirrors",
+                        "Geography: Earth modeling and map projections",
+                        "Physics: particle models, atomic theory",
+                        "Art: sculptural forms, decorative elements"
+                    ]
+                }
+            },
+            cube: {
+                name: "Cube",
+                category: "3d",
+                visual: "■",
+                subtitle: "Regular hexahedron with six square faces",
+                details: {
+                    "Geometric Properties": [
+                        "Dimensions: 3 (length, width, height - all equal)",
+                        "Faces: 6 (all squares)",
+                        "Vertices: 8",
+                        "Edges: 12 (all equal length)",
+                        "Corners: 8",
+                        "All angles: 90°"
+                    ],
+                    "Definition & Properties": [
+                        "Six congruent square faces",
+                        "All face angles and dihedral angles are 90°",
+                        "Regular polyhedron (Platonic solid)",
+                        "Dual polyhedron of the octahedron",
+                        "Each vertex connects 3 edges and 3 faces",
+                        "Opposite faces are parallel and congruent"
+                    ],
+                    "Mathematical Formulas": [
+                        "Volume: V = side³ = s³",
+                        "Surface area: SA = 6 × side² = 6s²",
+                        "Face diagonal: d_face = side × √2 = s√2",
+                        "Space diagonal: d_space = side × √3 = s√3",
+                        "Edge length from volume: s = ∛V",
+                        "Inscribed sphere radius: r = side/2 = s/2",
+                        "Circumscribed sphere radius: R = side√3/2 = s√3/2"
+                    ],
+                    "Geometric Properties": [
+                        "24 rotational symmetries (including identity)",
+                        "48 total symmetries (including reflections)",
+                        "3 four-fold rotation axes (through face centers)",
+                        "4 three-fold rotation axes (through vertices)",
+                        "6 two-fold rotation axes (through edge midpoints)",
+                        "9 reflection planes"
+                    ],
+                    "Platonic Solid Properties": [
+                        "One of only 5 regular polyhedra",
+                        "Schläfli symbol: {4,3} (4 edges per face, 3 faces per vertex)",
+                        "Euler characteristic: V - E + F = 8 - 12 + 6 = 2",
+                        "Dual to octahedron",
+                        "Can be inscribed in and circumscribed around spheres"
+                    ],
+                    "Historical Background": [
+                        "Known to ancient civilizations (Egypt, Greece, China)",
+                        "Plato (428-348 BCE) associated it with element earth",
+                        "Euclid described it in Elements (Book XIII)",
+                        "Used in dice games for over 5000 years",
+                        "Kepler studied its packing properties (1611)",
+                        "Fundamental in crystallography"
+                    ],
+                    "Crystal & Molecular Structures": [
+                        "Simple cubic crystal lattice",
+                        "Salt (NaCl) crystal structure",
+                        "Some metal crystal structures",
+                        "Molecular cage compounds",
+                        "Framework structures in chemistry"
+                    ],
+                    "Applications": [
+                        "Gaming: dice, puzzle cubes (Rubik's cube)",
+                        "Architecture: modular construction, building blocks",
+                        "Storage: boxes, containers, shipping",
+                        "Mathematics: 3D coordinate systems, geometry teaching",
+                        "Art: minimalist sculpture, geometric design",
+                        "Engineering: structural frameworks, lattice designs",
+                        "Technology: pixel voxels, 3D modeling units"
+                    ]
+                }
+            },
+            cylinder: {
+                name: "Cylinder",
+                category: "3d",
+                visual: "⬭",
+                subtitle: "Circular prism with two parallel circular bases",
+                details: {
+                    "Geometric Properties": [
+                        "Dimensions: 3 (radius and height)",
+                        "Faces: 3 (2 circular bases + 1 curved surface)",
+                        "Vertices: 0",
+                        "Edges: 2 (circular edges of the bases)",
+                        "Corners: 0",
+                        "Curved lateral surface"
+                    ],
+                    "Mathematical Formulas": [
+                        "Volume: V = πr²h",
+                        "Curved Surface Area: CSA = 2πrh",
+                        "Total Surface Area: TSA = 2πr² + 2πrh = 2πr(r + h)",
+                        "Base Area: A_base = πr²",
+                        "Perimeter: Not applicable (3-dimensional)"
+                    ],
+                    "Definition & Properties": [
+                        "Two parallel circular bases connected by curved surface",
+                        "Height is perpendicular distance between bases",
+                        "Has rotational symmetry around central axis",
+                        "Cross-section parallel to base is always a circle"
+                    ],
+                    "Common Examples": [
+                        "Cans and containers",
+                        "Pipes and tubes",
+                        "Columns in architecture",
+                        "Wheels and rollers"
+                    ]
+                }
+            },
+            cone: {
+                name: "Cone",
+                category: "3d",
+                visual: "▲",
+                subtitle: "Circular base tapering to a point",
+                details: {
+                    "Geometric Properties": [
+                        "Dimensions: 3 (radius, height, slant height)",
+                        "Faces: 2 (1 circular base + 1 curved surface)",
+                        "Vertices: 1 (the apex/tip)",
+                        "Edges: 1 (circular edge of the base)",
+                        "Corners: 1 (the apex)",
+                        "Curved lateral surface"
+                    ],
+                    "Mathematical Formulas": [
+                        "Volume: V = (1/3)πr²h",
+                        "Curved Surface Area: CSA = πrl (l = slant height)",
+                        "Total Surface Area: TSA = πr² + πrl = πr(r + l)",
+                        "Slant height: l = √(r² + h²)",
+                        "Base Area: A_base = πr²"
+                    ],
+                    "Definition & Properties": [
+                        "Circular base with apex (tip) directly above center",
+                        "Slant height: distance from apex to base edge",
+                        "Has rotational symmetry around central axis",
+                        "Cross-sections parallel to base are circles"
+                    ],
+                    "Applications": [
+                        "Ice cream cones and party hats",
+                        "Traffic cones for safety",
+                        "Volcanic mountains",
+                        "Speaker cones in audio systems"
+                    ]
+                }
+            },
+            pyramid: {
+                name: "Pyramid",
+                category: "3d",
+                visual: "⬟",
+                subtitle: "Polygonal base with triangular faces meeting at apex",
+                details: {
+                    "Geometric Properties": [
+                        "Dimensions: 3 (base dimensions + height)",
+                        "Faces: n+1 (n triangular faces + 1 base, where n = base sides)",
+                        "Vertices: n+1 (n base vertices + 1 apex)",
+                        "Edges: 2n (n base edges + n lateral edges)",
+                        "Corners: n+1",
+                        "Apex: single point where all triangular faces meet"
+                    ],
+                    "Mathematical Formulas": [
+                        "Volume: V = (1/3) × base area × height",
+                        "Surface Area: SA = base area + sum of triangular face areas",
+                        "Square pyramid volume: V = (1/3) × s² × h",
+                        "Square pyramid surface area: SA = s² + 2s√((s/2)² + h²)",
+                        "Slant height (square): l = √((s/2)² + h²)"
+                    ],
+                    "Definition & Properties": [
+                        "Polygonal base with triangular faces meeting at apex",
+                        "Square pyramid: most common type",
+                        "Number of faces = number of base sides + 1",
+                        "All lateral faces are triangles"
+                    ],
+                    "Cultural Significance": [
+                        "Ancient Egyptian pyramids (2600 BCE)",
+                        "Symbol of stability and permanence",
+                        "Great Pyramid of Giza: one of Seven Wonders",
+                        "Used in modern architecture"
+                    ]
+                }
+            },
+            prism: {
+                name: "Prism",
+                category: "3d",
+                visual: "▬",
+                subtitle: "Two parallel congruent bases connected by rectangles",
+                details: {
+                    "Definition & Properties": [
+                        "Two parallel, congruent polygonal bases",
+                        "Rectangular faces connecting the bases",
+                        "Height: perpendicular distance between bases",
+                        "Volume: base area × height",
+                        "Surface area: 2 × base area + perimeter × height"
+                    ],
+                    "Types": [
+                        "Triangular prism: triangular bases",
+                        "Rectangular prism: rectangular bases",
+                        "Pentagonal prism: pentagonal bases",
+                        "Right prism: bases directly above each other",
+                        "Oblique prism: bases offset from each other"
+                    ],
+                    "Applications": [
+                        "Optical prisms for light refraction",
+                        "Building construction (beams, columns)",
+                        "Packaging and containers",
+                        "Architectural elements"
+                    ]
+                }
+            },
+            tetrahedron: {
+                name: "Tetrahedron",
+                category: "3d",
+                visual: "🔺",
+                subtitle: "Four triangular faces, simplest 3D shape",
+                details: {
+                    "Definition & Properties": [
+                        "Four triangular faces, 6 edges, 4 vertices",
+                        "Simplest polyhedron possible",
+                        "Regular tetrahedron: all faces are equilateral triangles",
+                        "Volume: (√2/12) × edge³ (for regular)",
+                        "Surface area: √3 × edge² (for regular)"
+                    ],
+                    "Historical Background": [
+                        "One of the five Platonic solids",
+                        "Plato associated it with the element fire",
+                        "Known to ancient Greeks",
+                        "Fundamental in crystallography"
+                    ],
+                    "Natural Occurrences": [
+                        "Methane molecule structure",
+                        "Diamond crystal lattice",
+                        "Some viral capsids",
+                        "Tetrahedral dice in gaming"
+                    ]
+                }
+            },
+            octahedron: {
+                name: "Octahedron",
+                category: "3d",
+                visual: "💎",
+                subtitle: "Eight triangular faces, dual of cube",
+                details: {
+                    "Definition & Properties": [
+                        "Eight triangular faces, 12 edges, 6 vertices",
+                        "Regular octahedron: all faces are equilateral triangles",
+                        "Dual polyhedron of the cube",
+                        "Volume: (√2/3) × edge³",
+                        "Surface area: 2√3 × edge²"
+                    ],
+                    "Historical Background": [
+                        "One of the five Platonic solids",
+                        "Plato associated it with the element air",
+                        "Studied by ancient Greek mathematicians",
+                        "Important in crystallography and chemistry"
+                    ],
+                    "Applications": [
+                        "Crystal structures in minerals",
+                        "Molecular geometry",
+                        "Gaming dice (8-sided)",
+                        "Architectural and artistic designs"
+                    ]
+                }
+            },
+            dodecahedron: {
+                name: "Dodecahedron",
+                category: "3d",
+                visual: "⚽",
+                subtitle: "Twelve pentagonal faces",
+                details: {
+                    "Definition & Properties": [
+                        "Twelve pentagonal faces, 30 edges, 20 vertices",
+                        "Regular dodecahedron: all faces are regular pentagons",
+                        "Related to golden ratio",
+                        "Volume: (15+7√5)/4 × edge³",
+                        "Surface area: 3√(25+10√5) × edge²"
+                    ],
+                    "Historical Background": [
+                        "One of the five Platonic solids",
+                        "Plato associated it with the cosmos/universe",
+                        "Discovered by Pythagoreans",
+                        "Symbol of perfection and completeness"
+                    ],
+                    "Interesting Facts": [
+                        "Soccer ball pattern (with hexagons)",
+                        "Appears in some virus structures",
+                        "Used in 12-sided gaming dice",
+                        "Found in some crystal formations"
+                    ]
+                }
+            },
+            icosahedron: {
+                name: "Icosahedron",
+                category: "3d",
+                visual: "🎲",
+                subtitle: "Twenty triangular faces",
+                details: {
+                    "Definition & Properties": [
+                        "Twenty triangular faces, 30 edges, 12 vertices",
+                        "Regular icosahedron: all faces are equilateral triangles",
+                        "Dual polyhedron of dodecahedron",
+                        "Volume: (5/12)(3+√5) × edge³",
+                        "Surface area: 5√3 × edge²"
+                    ],
+                    "Historical Background": [
+                        "One of the five Platonic solids",
+                        "Plato associated it with the element water",
+                        "Known to ancient Greeks",
+                        "Important in modern virology"
+                    ],
+                    "Modern Applications": [
+                        "Viral capsid structures",
+                        "Geodesic dome architecture",
+                        "20-sided gaming dice",
+                        "Molecular cage structures"
+                    ]
+                }
+            }
+        };
+
+        let currentCategory = 'all';
+
+        function renderShapes() {
+            const grid = document.getElementById('shapesGrid');
+            grid.innerHTML = '';
+
+            Object.entries(shapesData).forEach(([key, shape]) => {
+                if (currentCategory === 'all' || shape.category === currentCategory) {
+                    const shapeCard = document.createElement('div');
+                    shapeCard.className = 'shape-card';
+                    shapeCard.innerHTML = `
+                        <div class="shape-visual">${shape.visual}</div>
+                        <div class="shape-name">${shape.name}</div>
+                    `;
+                    shapeCard.addEventListener('click', () => openModal(key));
+                    grid.appendChild(shapeCard);
+                }
+            });
+        }
+
+        function openModal(shapeKey) {
+            const shape = shapesData[shapeKey];
+            const modal = document.getElementById('shapeModal');
+            
+            document.getElementById('modalShapeVisual').textContent = shape.visual;
+            document.getElementById('modalTitle').textContent = shape.name;
+            document.getElementById('modalSubtitle').textContent = shape.subtitle;
+            
+            const detailsContainer = document.getElementById('modalDetails');
+            detailsContainer.innerHTML = '';
+            
+            Object.entries(shape.details).forEach(([sectionTitle, items]) => {
+                const section = document.createElement('div');
+                section.className = 'details-section';
+                section.innerHTML = `
+                    <h3>${sectionTitle}</h3>
+                    <ul class="details-list">
+                        ${items.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                `;
+                detailsContainer.appendChild(section);
+            });
+            
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('shapeModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Event listeners
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+        document.getElementById('shapeModal').addEventListener('click', (e) => {
+            if (e.target.id === 'shapeModal') closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = btn.dataset.category;
+                renderShapes();
+            });
+        });
+
+        // Initial render
+        renderShapes();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97b7c771934d9a5e',t:'MTc1NzI2NDYwMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
